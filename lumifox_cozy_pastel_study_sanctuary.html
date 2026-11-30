@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumifox — Cozy Pastel Study Sanctuary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Fraunces', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            oat: {
+              50: '#FFFDF9',
+              100: '#FAF6F0',
+              200: '#F3ECE1',
+              300: '#E6DDD0',
+              400: '#D4C8B8',
+            },
+            cocoa: {
+              900: '#3A302C',
+              700: '#5C4E48',
+              500: '#85756D',
+              400: '#A6968E',
+            },
+            peach: {
+              100: '#FCECE7',
+              200: '#F7D2C6',
+              400: '#E8937B',
+              500: '#E07A5F',
+              600: '#C96247',
+            },
+            sage: {
+              100: '#EAF2EB',
+              200: '#D2E3D4',
+              400: '#93B597',
+              500: '#7A9E7E',
+              600: '#5F8263',
+            },
+            honey: {
+              100: '#FDF4E3',
+              200: '#F9E4BC',
+              400: '#E8B86D',
+              500: '#D69F49',
+            },
+            lavender: {
+              100: '#F2EFF8',
+              200: '#E1DAF0',
+              400: '#B8A6D1',
+              500: '#A894C2',
+            }
+          },
+          boxShadow: {
+            'cozy': '0 12px 32px -12px rgba(58, 48, 44, 0.09), 0 2px 6px -1px rgba(58, 48, 44, 0.04)',
+            'card': '0 4px 20px -4px rgba(58, 48, 44, 0.06)',
+            'flap': '0 10px 24px -6px rgba(58, 48, 44, 0.16), 0 2px 4px rgba(58, 48, 44, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #3A302C;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(232, 184, 109, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(168, 148, 194, 0.12), transparent 38%),
+        radial-gradient(circle at 80% 88%, rgba(122, 158, 126, 0.13), transparent 40%);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4C8B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A6968E;
+    }
+
+    .card-ivory {
+      background-color: #FFFDF9;
+      border: 1px solid #E6DDD0;
+      border-radius: 22px;
+      box-shadow: 0 8px 28px -10px rgba(58, 48, 44, 0.07);
+    }
+
+    .card-oat {
+      background-color: #F3ECE1;
+      border: 1px solid #E6DDD0;
+      border-radius: 16px;
+    }
+
+    .pill-btn {
+      border-radius: 9999px;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ========================================================= */
+    /* INDIVIDUAL DIGIT MECHANICAL SPLIT-FLAP FLIP CLOCK         */
+    /* ========================================================= */
+    .flip-digit-card {
+      position: relative;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F7F1E7 49.5%, #EFE6D8 50.5%, #F9F4EC 100%);
+      border: 1.5px solid #DFD4C4;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px -5px rgba(58, 48, 44, 0.12), inset 0 1px 0 #FFFFFF;
+      overflow: hidden;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flip-digit-card::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(58, 48, 44, 0.16);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+      transform: translateY(-50%);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .flip-hinge {
+      position: absolute;
+      top: 50%;
+      width: 4px;
+      height: 10px;
+      background: #D4C8B8;
+      border-radius: 2px;
+      transform: translateY(-50%);
+      z-index: 20;
+    }
+    .flip-hinge-l { left: 2px; }
+    .flip-hinge-r { right: 2px; }
+
+    .flip-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,253,249,0.95) 0%, rgba(235,225,210,0.95) 100%);
+      transform-origin: center center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 12;
+    }
+
+    @keyframes singleDigitFlip {
+      0% { opacity: 0.95; transform: rotateX(0deg) scaleY(1); }
+      50% { opacity: 0.7; transform: rotateX(-90deg) scaleY(0.9); }
+      100% { opacity: 0; transform: rotateX(0deg) scaleY(1); }
+    }
+
+    .is-flipping .flip-overlay {
+      animation: singleDigitFlip 0.38s cubic-bezier(0.34, 1.36, 0.64, 1);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .fox-float {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-peach-200 selection:text-cocoa-900">
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-oat-50 border border-peach-400 text-cocoa-900 px-4 py-3 rounded-full shadow-cozy flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+      <span class="w-2.5 h-2.5 rounded-full bg-peach-500"></span>
+      <span id="toastText">Saved to Lumifox</span>
+    </div>
+  </div>
+
+  <!-- Account / Profile Switcher Modal -->
+  <div id="accountModal" class="fixed inset-0 z-50 hidden bg-cocoa-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-ivory max-md:w-full max-w-md p-6 space-y-5 shadow-cozy bg-oat-50">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif font-bold text-xl text-cocoa-900">Lumifox Profile &amp; Data Sync</h3>
+        <button onclick="toggleAccountModal(false)" aria-label="Close modal" class="text-cocoa-500 hover:text-cocoa-900 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-cocoa-500 leading-relaxed">Each profile has isolated data (tasks, schedule, citations, and streak) stored locally or synced with your account.</p>
+      
+      <div class="space-y-3">
+        <div>
+          <label for="currentProfileName" class="block text-xs font-mono uppercase tracking-wider text-cocoa-700 font-semibold mb-1">Active User Profile</label>
+          <div class="flex gap-2">
+            <input type="text" id="currentProfileName" class="flex-1 bg-oat-100 border border-oat-300 rounded-xl px-3.5 py-2 text-sm text-cocoa-900 font-semibold focus:outline-none focus:border-peach-500" value="Jonah">
+            <button onclick="switchUserProfile()" class="pill-btn px-4 py-2 bg-peach-500 hover:bg-peach-600 text-oat-50 text-xs font-bold cursor-pointer">Switch/Create</button>
+          </div>
+        </div>
+
+        <div class="card-oat p-3 space-y-2 text-xs">
+          <div class="font-semibold text-cocoa-900">Cloud Sync Simulator (Firebase Auth)</div>
+          <p class="text-cocoa-500">Connected anonymously as: <span id="authUserIdDisplay" class="font-mono font-bold text-sage-600">Loading...</span></p>
+          <button onclick="simulateCloudSync()" class="pill-btn w-full py-2 bg-sage-500 hover:bg-sage-600 text-oat-50 font-bold text-xs cursor-pointer">Sync Workspace to Cloud</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shareable Calendar Modal -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden bg-cocoa-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-ivory max-md:w-full max-w-lg p-6 space-y-5 shadow-cozy bg-oat-50">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif font-bold text-xl text-cocoa-900">Shareable Calendar &amp; ICS Export</h3>
+        <button onclick="toggleShareModal(false)" aria-label="Close share modal" class="text-cocoa-500 hover:text-cocoa-900 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-cocoa-500 leading-relaxed">Export your Lumifox schedule blocks into Apple Calendar, Google Calendar, or Outlook via `.ics` format, or share a read-only snapshot link.</p>
+      
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-mono uppercase tracking-wider text-cocoa-700 font-semibold mb-1">Unique Shareable Link</label>
+          <div class="flex gap-2">
+            <input type="text" id="shareableLinkInput" readonly class="flex-1 bg-oat-100 border border-oat-300 rounded-xl px-3.5 py-2 text-xs font-mono text-cocoa-700" value="https://lumifox.app/study/shared?user=jonah&token=x79a2">
+            <button onclick="copyShareableLink()" class="pill-btn px-4 py-2 bg-oat-200 hover:bg-oat-300 text-cocoa-900 text-xs font-bold cursor-pointer">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="exportICSFile()" class="pill-btn flex-1 py-2.5 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-xs text-center cursor-pointer">📥 Download .ics Calendar File</button>
+          <label class="pill-btn flex-1 py-2.5 bg-oat-200 hover:bg-oat-300 text-cocoa-900 font-bold text-xs text-center cursor-pointer">
+            📤 Import .ics <input type="file" accept=".ics" onchange="importICSFile(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FULLSCREEN STUDY-WITH-ME CLOCK OVERLAY                    -->
+  <!-- ========================================================= -->
+  <div id="fullscreenOverlay" class="fixed inset-0 z-50 hidden bg-oat-100 flex-col justify-between p-5 sm:p-8 lg:p-12 overflow-y-auto" style="background-image: radial-gradient(circle at 20% 20%, rgba(232, 184, 109, 0.18), transparent 45%), radial-gradient(circle at 80% 80%, rgba(122, 158, 126, 0.16), transparent 45%);">
+    <div class="max-w-4xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-oat-50 border border-oat-300 text-xs font-semibold text-cocoa-700 shadow-card">
+          <span class="w-2 h-2 rounded-full bg-sage-500 animate-pulse"></span>
+          <span id="fsModeBadge">Study Timer</span>
+        </span>
+        <span id="fsSoundBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-honey-100 border border-honey-200 text-xs font-medium text-cocoa-700">
+          🎧 <span id="fsSoundLabel">Soundscape Off</span>
+        </span>
+      </div>
+
+      <button onclick="exitFullscreenStudy()" aria-label="Exit fullscreen timer view" class="pill-btn px-4 py-2 bg-oat-50 hover:bg-oat-200 text-cocoa-900 border border-oat-300 text-xs sm:text-sm font-semibold shadow-card flex items-center gap-2 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        <span>Exit Fullscreen</span>
+      </button>
+    </div>
+
+    <div class="max-w-4xl w-full mx-auto my-auto py-6 flex flex-col items-center text-center space-y-6 sm:space-y-8">
+      <div class="w-full max-w-xl">
+        <label for="fsIntentionInput" class="block text-[11px] font-mono uppercase tracking-widest text-cocoa-500 mb-1.5">Current Study Intention</label>
+        <input id="fsIntentionInput" type="text" oninput="syncStudyIntention(this.value)" value="AP Euro Units 1–4 Active Recall" aria-label="Current study intention" class="w-full bg-oat-50/90 border border-oat-300 focus:border-peach-500 rounded-full px-5 py-2.5 text-center font-serif font-semibold text-base sm:text-lg text-cocoa-900 shadow-card focus:outline-none">
+      </div>
+
+      <!-- Scalable Multi-Digit Split-Flap Timer (Hours:Minutes:Seconds) -->
+      <div id="fsFlipContainer" class="flex items-center justify-center gap-2 sm:gap-4 flex-wrap" aria-label="Scalable split-flap countdown clock">
+        <!-- Injected dynamically via JS to support 1 to 4 hours digits -->
+      </div>
+
+      <div class="w-full max-w-lg space-y-1.5">
+        <div class="w-full h-2.5 bg-oat-200 rounded-full overflow-hidden border border-oat-300">
+          <div id="fsProgressBar" class="h-full bg-gradient-to-r from-peach-500 to-honey-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between text-[11px] font-mono text-cocoa-500">
+          <span id="fsElapsedLabel">0% complete</span>
+          <span id="fsTotalLabel">25 min block</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="togglePomodoro()" id="fsStartPauseBtn" aria-label="Start or pause study timer" class="pill-btn px-7 py-3 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-sm sm:text-base shadow-cozy cursor-pointer">
+          Start Session
+        </button>
+        <button onclick="resetPomodoro()" aria-label="Reset timer" class="pill-btn px-5 py-3 bg-oat-50 hover:bg-oat-200 text-cocoa-900 border border-oat-300 font-semibold text-sm cursor-pointer">
+          Reset
+        </button>
+        <button onclick="completePomodoroSession()" aria-label="Complete session early" class="pill-btn px-5 py-3 bg-sage-500 hover:bg-sage-600 text-oat-50 font-semibold text-sm cursor-pointer">
+          Finish &amp; Log
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-xl w-full mx-auto flex flex-wrap items-center justify-center gap-2 pt-2">
+      <span class="text-xs text-cocoa-500 font-medium mr-1">Ambient:</span>
+      <button onclick="toggleSoundscape('rain')" id="fs-snd-rain" class="pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-50 text-cocoa-700 border border-oat-300 cursor-pointer">🌧️ Rain</button>
+      <button onclick="toggleSoundscape('vinyl')" id="fs-snd-vinyl" class="pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-50 text-cocoa-700 border border-oat-300 cursor-pointer">📻 Vinyl</button>
+      <button onclick="toggleSoundscape('brown')" id="fs-snd-brown" class="pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-50 text-cocoa-700 border border-oat-300 cursor-pointer">🕯️ Hearth</button>
+      <button onclick="toggleFlipSound()" id="fsFlipTickBtn" class="pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-50 text-cocoa-700 border border-oat-300 cursor-pointer">🕰️ Flip Tick: ON</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LEFT NAVIGATION SIDEBAR                                   -->
+  <!-- ========================================================= -->
+  <aside class="w-full lg:w-72 xl:w-80 bg-oat-50/95 border-b lg:border-b-0 lg:border-r border-oat-300 flex flex-col justify-between shrink-0 z-30">
+    <div class="p-4 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-peach-100 border border-peach-200 flex items-center justify-center shadow-card">
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M7 7L13 14L18 12L23 14L29 7L27 21C27 26.5 22.5 30 18 30C13.5 30 9 26.5 9 21L7 7Z" fill="#E07A5F"/>
+              <path d="M9 21C9 26.5 13.5 30 18 30C22.5 30 27 26.5 27 21C23.5 22 21 20.5 18 23.5C15 20.5 12.5 22 9 21Z" fill="#FFFDF9"/>
+              <circle cx="14.5" cy="19.5" r="1.4" fill="#3A302C"/>
+              <circle cx="21.5" cy="19.5" r="1.4" fill="#3A302C"/>
+              <path d="M16.5 24.5L18 26L19.5 24.5H16.5Z" fill="#3A302C"/>
+              <circle cx="28" cy="10" r="2.6" fill="#E8B86D"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-serif font-bold text-xl tracking-tight text-cocoa-900 block leading-none">Lumifox</span>
+            <span id="sidebarProfileLabel" class="text-[11px] text-peach-600 font-bold tracking-wide">Profile: Jonah</span>
+          </div>
+        </div>
+
+        <button onclick="toggleFoxMode()" id="foxModeBtn" role="switch" aria-checked="true" aria-label="Toggle Fox Mode" class="pill-btn px-3 py-1.5 text-xs font-semibold border flex items-center gap-2 cursor-pointer">
+          <span id="foxModeDot" class="w-2 h-2 rounded-full"></span>
+          <span id="foxModeLabel">Fox Mode: ON</span>
+        </button>
+      </div>
+
+      <!-- Account Switcher Button -->
+      <button onclick="toggleAccountModal(true)" class="pill-btn w-full py-2 bg-oat-200 hover:bg-oat-300 text-cocoa-900 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+        <span>👤 Account &amp; Profile Sync</span>
+      </button>
+
+      <div id="sidebarFoxCard" class="card-oat p-3.5 transition-all duration-300">
+        <div class="flex items-center gap-3">
+          <div id="sidebarFoxAvatar" class="w-14 h-14 rounded-2xl bg-oat-50 border border-oat-300 flex items-center justify-center shrink-0 overflow-hidden p-1"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span id="sidebarFoxName" class="font-serif font-semibold text-sm text-cocoa-900 truncate">Lantern Kit</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sage-100 text-sage-600 border border-sage-200 font-semibold">Active</span>
+            </div>
+            <p id="sidebarFoxTitle" class="text-[11px] text-cocoa-500 truncate mt-0.5">Cozy Hearth Companion</p>
+            <div class="flex items-center gap-3 mt-2 text-xs font-mono">
+              <span class="text-peach-600 font-bold">🔥 <span id="sidebarStreak">0</span>d</span>
+              <span class="text-cocoa-700 font-bold">✦ <span id="sidebarEmbers">0</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0" aria-label="Navigation">
+        <a href="#dashboard" onclick="event.preventDefault(); switchView('dashboard')" id="nav-dashboard" class="nav-item pill-btn flex items-center gap-3 px-4 py-2.5 text-sm font-semibold whitespace-nowrap">Dashboard</a>
+        <a href="#timer" onclick="event.preventDefault(); switchView('timer-tasks')" id="nav-timer-tasks" class="nav-item pill-btn flex items-center gap-3 px-4 py-2.5 text-sm font-semibold whitespace-nowrap">Study Timer &amp; Tasks</a>
+        <a href="#research" onclick="event.preventDefault(); switchView('research')" id="nav-research" class="nav-item pill-btn flex items-center gap-3 px-4 py-2.5 text-sm font-semibold whitespace-nowrap">Academic Search</a>
+        <a href="#sanctuary" onclick="event.preventDefault(); switchView('sanctuary')" id="nav-sanctuary" class="nav-item pill-btn flex items-center gap-3 px-4 py-2.5 text-sm font-semibold whitespace-nowrap">Fox Sanctuary</a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Music Player Dock -->
+    <div class="p-4 sm:p-6 border-t border-oat-300 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider text-cocoa-700 font-semibold">Study Playlist</span>
+        <select id="musicPlayerProvider" onchange="updateMusicEmbed()" class="bg-oat-100 border border-oat-300 rounded-lg px-2 py-1 text-[11px] text-cocoa-900 font-medium focus:outline-none">
+          <option value="spotify">Spotify</option>
+          <option value="youtube">YouTube</option>
+          <option value="apple">Apple Music</option>
+        </select>
+      </div>
+      <div id="musicEmbedContainer" class="rounded-xl overflow-hidden bg-oat-100 border border-oat-300">
+        <iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0" width="100%" height="64" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT AREA                                         -->
+  <!-- ========================================================= -->
+  <main class="flex-1 flex flex-col min-w-0 p-4 sm:p-6 lg:p-8 space-y-6 overflow-y-auto">
+
+    <!-- Top Navbar -->
+    <header class="card-ivory px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 bg-oat-50">
+      <div class="flex items-center gap-3">
+        <span id="currentDateLabel" class="text-xs sm:text-sm font-serif font-bold text-cocoa-900">Monday, November 30</span>
+        <span class="text-cocoa-400">•</span>
+        <div class="flex items-center gap-1.5 text-xs font-mono text-cocoa-700 bg-oat-100 px-3 py-1 rounded-full border border-oat-300">
+          <span>🕒</span>
+          <span id="headerLiveClockText">11:27:16 AM</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="toggleShareModal(true)" class="pill-btn px-3.5 py-1.5 bg-oat-200 hover:bg-oat-300 text-cocoa-900 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+          <span>🔗 Share Calendar</span>
+        </button>
+        <div id="headerFoxStats" class="flex items-center gap-3 text-xs font-mono">
+          <span class="text-peach-600 font-bold">🔥 <span id="headerStreak">0</span>d streak</span>
+          <span class="text-cocoa-700 font-bold">✦ <span id="headerEmbers">0</span> Embers</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FULLSCREEN STUDY-WITH-ME CLOCK OVERLAY                    -->
+    <!-- ========================================================= -->
+    <!-- VIEW 1: DASHBOARD OVERVIEW                                -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="dashFocusCol" class="lg:col-span-7 card-ivory p-6 flex flex-col justify-between gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="text-xs font-mono uppercase tracking-wider text-peach-600 font-semibold">Study Timer</span>
+              <h2 class="font-serif font-semibold text-xl text-cocoa-900" id="dashTimerModeLabel">Focus Block (25m)</h2>
+              <p class="text-xs text-cocoa-500">Complete a session to start your streak &amp; earn +25 Embers.</p>
+            </div>
+
+            <!-- Mini Split-Flap Display -->
+            <div id="dashFlipContainer" class="flex items-center gap-1" aria-label="Dashboard timer readout"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="togglePomodoro()" id="dashStartBtn" class="pill-btn px-5 py-2.5 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-xs sm:text-sm shadow-card cursor-pointer">Start Focus</button>
+              <button onclick="enterFullscreenStudy()" class="pill-btn px-4 py-2.5 bg-honey-100 hover:bg-honey-200 text-cocoa-900 border border-honey-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                <span>Fullscreen Clock</span>
+              </button>
+              <button onclick="switchView('timer-tasks')" class="pill-btn px-4 py-2.5 bg-oat-200 hover:bg-oat-300 text-cocoa-900 text-xs sm:text-sm font-semibold cursor-pointer">Customize</button>
+            </div>
+            <div class="text-xs text-cocoa-500 font-mono">Today: <span id="dashMinutesToday" class="text-cocoa-900 font-bold">0</span> mins</div>
+          </div>
+        </div>
+
+        <div id="dashFoxSpotlight" class="lg:col-span-5 card-ivory p-6 flex items-center gap-4 relative overflow-hidden">
+          <div id="dashFoxIllustration" class="w-24 h-24 rounded-2xl bg-oat-100 border border-oat-300 flex items-center justify-center shrink-0 p-1.5 fox-float"></div>
+          <div class="space-y-1.5 min-w-0">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-sage-600 font-semibold">Study Companion</span>
+            <h3 id="dashFoxName" class="font-serif font-bold text-lg text-cocoa-900">Lantern Kit</h3>
+            <p id="dashFoxQuote" class="text-xs text-cocoa-700 italic leading-relaxed">"Ready when you are! Finish one session or task to light your Day 1 streak."</p>
+            <button onclick="switchView('sanctuary')" class="pill-btn mt-1 inline-flex items-center gap-1 px-3.5 py-1.5 bg-sage-100 hover:bg-sage-200 text-sage-600 text-[11px] font-bold border border-sage-200 cursor-pointer">Visit Sanctuary →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 card-ivory p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-serif font-semibold text-lg text-cocoa-900">Today's Study Timeline</h3>
+              <p class="text-xs text-cocoa-500">Time-blocked desk schedule</p>
+            </div>
+            <button onclick="switchView('timer-tasks')" class="pill-btn px-3.5 py-1.5 bg-oat-200 hover:bg-oat-300 text-cocoa-900 text-xs font-semibold cursor-pointer">+ Add Block</button>
+          </div>
+          <div id="dashScheduleList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-6 card-ivory p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-serif font-semibold text-lg text-cocoa-900">Priority Assignments</h3>
+              <p class="text-xs text-cocoa-500">Check off tasks to build your streak &amp; earn +10 Embers</p>
+            </div>
+            <button onclick="switchView('timer-tasks')" class="pill-btn px-3.5 py-1.5 bg-oat-200 hover:bg-oat-300 text-cocoa-900 text-xs font-semibold cursor-pointer">Manage All</button>
+          </div>
+          <div id="dashTaskList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: STUDY TIMER, SCHEDULE & TASKS                     -->
+    <!-- ========================================================= -->
+    <section id="view-timer-tasks" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 card-ivory p-6 flex flex-col items-center text-center space-y-5 relative">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap justify-center gap-1 bg-oat-200 p-1 rounded-full border border-oat-300">
+              <button onclick="setTimerMode('focus', 25)" id="mode-focus" class="mode-pill pill-btn px-3 py-1.5 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer">Focus 25m</button>
+              <button onclick="setTimerMode('deep', 50)" id="mode-deep" class="mode-pill pill-btn px-3 py-1.5 text-xs font-semibold text-cocoa-700 cursor-pointer">Deep 50m</button>
+              <button onclick="setTimerMode('marathon', 120)" id="mode-marathon" class="mode-pill pill-btn px-3 py-1.5 text-xs font-semibold text-cocoa-700 cursor-pointer">Marathon 2h</button>
+              <button onclick="setTimerMode('short', 5)" id="mode-short" class="mode-pill pill-btn px-3 py-1.5 text-xs font-semibold text-cocoa-700 cursor-pointer">Break 5m</button>
+            </div>
+
+            <button onclick="enterFullscreenStudy()" class="pill-btn px-3.5 py-1.5 bg-honey-100 hover:bg-honey-200 text-cocoa-900 border border-honey-200 text-xs font-bold flex items-center gap-1.5 shadow-card cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-peach-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              <span>Fullscreen</span>
+            </button>
+          </div>
+
+          <!-- Main Scalable Split-Flap Clock Container -->
+          <div id="mainFlipContainer" class="py-2 flex items-center justify-center gap-2 sm:gap-4 flex-wrap" aria-label="Scalable split-flap countdown clock"></div>
+
+          <div class="w-full max-w-md space-y-1">
+            <div class="w-full h-2 bg-oat-200 rounded-full overflow-hidden border border-oat-300">
+              <div id="mainProgressBar" class="h-full bg-gradient-to-r from-peach-500 to-honey-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono text-cocoa-500">
+              <span id="mainTimerSubtitle">Ready to focus</span>
+              <span id="mainProgressPct">0%</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button onclick="togglePomodoro()" id="mainStartPauseBtn" class="pill-btn px-6 py-2.5 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-sm shadow-card cursor-pointer">Start Session</button>
+            <button onclick="resetPomodoro()" class="pill-btn px-4 py-2.5 bg-oat-200 hover:bg-oat-300 text-cocoa-900 text-sm font-semibold cursor-pointer">Reset</button>
+            <button onclick="completePomodoroSession()" class="pill-btn px-4 py-2.5 bg-sage-500 hover:bg-sage-600 text-oat-50 text-sm font-semibold cursor-pointer">Complete Session</button>
+          </div>
+
+          <div class="w-full pt-3 border-t border-oat-300 flex flex-wrap items-center justify-between gap-3 text-xs text-cocoa-700">
+            <div class="flex items-center gap-2">
+              <label for="customMinutesInput" class="font-medium">Custom duration (mins):</label>
+              <input type="number" id="customMinutesInput" min="1" max="1440" value="90" class="w-20 bg-oat-100 border border-oat-300 rounded-full px-3 py-1 text-center text-cocoa-900 font-mono font-semibold focus:outline-none focus:border-peach-500">
+              <button onclick="applyCustomMinutes()" class="pill-btn px-3.5 py-1 bg-oat-200 hover:bg-oat-300 text-cocoa-900 font-bold cursor-pointer">Set</button>
+            </div>
+            <button onclick="toggleFlipSound()" id="mainFlipTickBtn" class="pill-btn px-3 py-1 bg-oat-100 hover:bg-oat-200 border border-oat-300 text-cocoa-700 font-semibold cursor-pointer">🕰️ Flip Tick: ON</button>
+          </div>
+        </div>
+
+        <!-- AI Soundscape Prompt Generator & Synth -->
+        <div class="lg:col-span-5 card-ivory p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-1.5">
+            <span class="text-xs font-mono uppercase tracking-wider text-sage-600 font-semibold">AI Soundscape Generator</span>
+            <h3 class="font-serif font-semibold text-xl text-cocoa-900">Describe Your Study Vibe</h3>
+            <p class="text-xs text-cocoa-500 leading-relaxed">Type any mood or setting and our procedural Web Audio generator will mix the ambiance for you.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex gap-2">
+              <input type="text" id="aiPromptInput" placeholder="e.g., rainy day library vibe with fireplace..." class="flex-1 bg-oat-100 border border-oat-300 rounded-xl px-3.5 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+              <button onclick="generateAISoundscape()" class="pill-btn px-4 py-2 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-xs shrink-0 cursor-pointer">✨ Generate</button>
+            </div>
+            <div id="aiPromptOutputStatus" class="text-[11px] font-mono text-sage-600 bg-sage-100 px-3 py-2 rounded-xl border border-sage-200">
+              Ready for your prompt or select presets below.
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="toggleSoundscape('rain')" id="card-snd-rain" class="w-full card-oat p-3 flex items-center justify-between hover:border-peach-400 transition text-left cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-oat-50 border border-oat-300 flex items-center justify-center">🌧️</span>
+                <div>
+                  <div class="text-xs font-semibold text-cocoa-900">Gentle Library Rain</div>
+                  <div class="text-[10px] text-cocoa-500">Soft filtered rainfall</div>
+                </div>
+              </div>
+              <span id="badge-snd-rain" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-oat-50 border border-oat-300 text-cocoa-500">Off</span>
+            </button>
+
+            <button onclick="toggleSoundscape('vinyl')" id="card-snd-vinyl" class="w-full card-oat p-3 flex items-center justify-between hover:border-peach-400 transition text-left cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-oat-50 border border-oat-300 flex items-center justify-center">📻</span>
+                <div>
+                  <div class="text-xs font-semibold text-cocoa-900">Warm Vinyl Crackle</div>
+                  <div class="text-[10px] text-cocoa-500">Turntable dust &amp; hum</div>
+                </div>
+              </div>
+              <span id="badge-snd-vinyl" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-oat-50 border border-oat-300 text-cocoa-500">Off</span>
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-oat-300 flex items-center gap-3">
+            <label for="cardVolumeSlider" class="text-xs text-cocoa-700 font-semibold">Volume</label>
+            <input type="range" id="cardVolumeSlider" min="0" max="100" value="45" oninput="updateSoundVolume(this.value)" class="flex-1 accent-peach-500 h-1.5 bg-oat-300 rounded-lg cursor-pointer">
+            <span id="volumePercentLabel" class="text-xs font-mono text-cocoa-500 w-8 text-right">45%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 card-ivory p-6 space-y-4">
+          <div>
+            <h3 class="font-serif font-semibold text-xl text-cocoa-900">Daily Schedule</h3>
+            <p class="text-xs text-cocoa-500">Plan your study blocks &amp; routines</p>
+          </div>
+
+          <form onsubmit="addScheduleBlock(event)" class="card-oat p-3.5 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="schedTimeInput" placeholder="e.g., 05:00 AM" required class="bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+              <select id="schedColorInput" class="bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+                <option value="peach">Peach (History)</option>
+                <option value="sage">Sage (STEM)</option>
+                <option value="honey">Honey (Exam Prep)</option>
+                <option value="lavender">Lavender (Reading)</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="schedTitleInput" placeholder="Block title..." required class="flex-1 bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+              <button type="submit" class="pill-btn px-4 py-2 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-xs shrink-0 cursor-pointer">Add</button>
+            </div>
+          </form>
+
+          <div id="fullScheduleList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-7 card-ivory p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif font-semibold text-xl text-cocoa-900">Smart Task &amp; Assignment Manager</h3>
+              <p class="text-xs text-cocoa-500">Track coursework by priority and due date</p>
+            </div>
+            <div class="flex gap-1 bg-oat-200 p-1 rounded-full border border-oat-300">
+              <button onclick="setTaskFilter('all')" id="tfilter-all" class="tfilter-btn pill-btn px-3 py-1 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer">All</button>
+              <button onclick="setTaskFilter('active')" id="tfilter-active" class="tfilter-btn pill-btn px-3 py-1 text-xs font-semibold text-cocoa-700 cursor-pointer">Active</button>
+              <button onclick="setTaskFilter('completed')" id="tfilter-completed" class="tfilter-btn pill-btn px-3 py-1 text-xs font-semibold text-cocoa-700 cursor-pointer">Completed</button>
+            </div>
+          </div>
+
+          <form onsubmit="addTaskItem(event)" class="card-oat p-3.5 space-y-2.5">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="taskTitleInput" placeholder="Assignment or study goal..." required class="flex-1 bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+              <input type="text" id="taskCourseInput" placeholder="Course (e.g., AP Euro)" class="sm:w-36 bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <select id="taskPriorityInput" class="bg-oat-50 border border-oat-300 rounded-xl px-3 py-1.5 text-xs text-cocoa-900 focus:outline-none">
+                  <option value="High">High Priority</option>
+                  <option value="Medium" selected>Medium Priority</option>
+                  <option value="Low">Low Priority</option>
+                </select>
+                <input type="text" id="taskDueInput" placeholder="Due (e.g., Thu)" class="w-28 bg-oat-50 border border-oat-300 rounded-xl px-3 py-1.5 text-xs text-cocoa-900 focus:outline-none">
+              </div>
+              <button type="submit" class="pill-btn px-4 py-1.5 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-xs cursor-pointer">+ Add Task</button>
+            </div>
+          </form>
+
+          <div id="fullTaskList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: CREDIBLE ACADEMIC SEARCH & CITATIONS              -->
+    <!-- ========================================================= -->
+    <section id="view-research" class="hidden space-y-6">
+      <div class="card-ivory p-6 space-y-5">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-peach-600 font-semibold">Peer-Reviewed &amp; Primary Source Gateway</span>
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-cocoa-900 mt-1">Credible Academic Search</h2>
+          <p class="text-xs sm:text-sm text-cocoa-500 mt-0.5">Query trusted academic repositories directly.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="academicQueryInput" oninput="renderDatabaseLinks()" placeholder="Enter research topic..." value="Black Death European peasant wages" class="flex-1 bg-oat-100 border border-oat-300 rounded-full px-5 py-3 text-sm text-cocoa-900 focus:outline-none focus:border-peach-500">
+          <button onclick="renderDatabaseLinks()" class="pill-btn px-6 py-3 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-sm shrink-0 cursor-pointer">Update Queries</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="researchFilterPills">
+          <button onclick="setResearchFilter('all')" data-rfilter="all" class="rfilter-btn pill-btn px-3.5 py-1.5 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer">All Repositories</button>
+          <button onclick="setResearchFilter('journals')" data-rfilter="journals" class="rfilter-btn pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-200 text-cocoa-700 cursor-pointer">Peer-Reviewed Journals</button>
+          <button onclick="setResearchFilter('archives')" data-rfilter="archives" class="rfilter-btn pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-200 text-cocoa-700 cursor-pointer">University Archives</button>
+          <button onclick="setResearchFilter('primary')" data-rfilter="primary" class="rfilter-btn pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-200 text-cocoa-700 cursor-pointer">Primary Sources</button>
+        </div>
+
+        <div id="databaseLinksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1"></div>
+      </div>
+
+      <div class="card-ivory p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif font-bold text-xl text-cocoa-900">Research Scratchpad &amp; Citation Builder</h3>
+            <p class="text-xs text-cocoa-500">Save sources and copy formatted APA, MLA, or Chicago citations.</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-oat-200 p-1 rounded-full border border-oat-300">
+            <button onclick="setCitationStyle('APA')" id="cite-APA" class="cite-style-btn pill-btn px-3 py-1 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer">APA 7th</button>
+            <button onclick="setCitationStyle('MLA')" id="cite-MLA" class="cite-style-btn pill-btn px-3 py-1 text-xs font-bold text-cocoa-700 cursor-pointer">MLA 9th</button>
+            <button onclick="setCitationStyle('Chicago')" id="cite-Chicago" class="cite-style-btn pill-btn px-3 py-1 text-xs font-bold text-cocoa-700 cursor-pointer">Chicago</button>
+          </div>
+        </div>
+
+        <form onsubmit="addResearchSource(event)" class="card-oat p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <input type="text" id="srcAuthorInput" placeholder="Author (Last, F.)" required class="bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+          <input type="text" id="srcYearInput" placeholder="Year (e.g., 2021)" required class="bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+          <input type="text" id="srcTitleInput" placeholder="Article Title" required class="bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+          <input type="text" id="srcJournalInput" placeholder="Journal / Publisher" required class="bg-oat-50 border border-oat-300 rounded-xl px-3 py-2 text-xs text-cocoa-900 focus:outline-none focus:border-peach-500">
+          <button type="submit" class="pill-btn px-4 py-2 bg-peach-500 hover:bg-peach-600 text-oat-50 font-bold text-xs cursor-pointer">+ Save Source</button>
+        </form>
+
+        <div id="savedSourcesList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: FOX SANCTUARY & COMPANIONS                        -->
+    <!-- ========================================================= -->
+    <section id="view-sanctuary" class="hidden space-y-6">
+      <div class="card-ivory p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-sage-600 font-semibold">Cozy Companion Sanctuary</span>
+          <h2 class="font-serif font-bold text-2xl text-cocoa-900 mt-1">Your Study Fox Collection</h2>
+          <p class="text-xs sm:text-sm text-cocoa-500 mt-0.5">Earn Embers by completing focus sessions and tasks to unlock companion foxes.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="togglePreviewUnlock()" id="previewUnlockBtn" class="pill-btn px-3.5 py-2 bg-oat-200 hover:bg-oat-300 text-cocoa-700 text-xs font-semibold border border-oat-300 cursor-pointer">Preview Locked: OFF</button>
+          <div class="px-4 py-2 rounded-2xl bg-honey-100 border border-honey-200 text-right">
+            <div class="text-[10px] text-cocoa-500 uppercase tracking-wider font-semibold">Available Embers</div>
+            <div class="font-mono text-xl font-bold text-cocoa-900">✦ <span id="sanctuaryEmbersCount">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="foxCollectionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const FOX_CATALOG = [
+      {
+        id: 'lantern-kit',
+        name: 'Lantern Kit',
+        role: 'Cozy Hearth Companion',
+        cost: 0,
+        quote: '"Ready when you are! Finish one session or task to light your streak."',
+        svg: `<svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="36" fill="#FCECE7"/><circle cx="60" cy="24" r="9" fill="#E8B86D" fill-opacity="0.35"/><rect x="57" y="19" width="6" height="9" rx="2" fill="#E8B86D"/><path d="M22 24L30 34L38 31L46 34L54 24L51 45C51 53 45 58 38 58C31 58 25 53 25 45L22 24Z" fill="#E07A5F"/><path d="M25 45C25 53 31 58 38 58C45 58 51 53 51 45C46 47 42 44 38 49C34 44 30 47 25 45Z" fill="#FFFDF9"/><circle cx="33" cy="42" r="2" fill="#3A302C"/><circle cx="43" cy="42" r="2" fill="#3A302C"/><path d="M36 49L38 51.5L40 49H36Z" fill="#3A302C"/><path d="M20 58C26 54 50 54 56 58" stroke="#E8B86D" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'matcha-pip',
+        name: 'Matcha Pip',
+        role: 'Sage Tea Scholar',
+        cost: 75,
+        quote: '"Warm tea, crisp notes, and zero rushing. You have plenty of time."',
+        svg: `<svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="36" fill="#EAF2EB"/><path d="M24 22L32 32L40 29L48 32L56 22L53 44C53 52 47 57 40 57C33 57 27 52 27 44L24 22Z" fill="#E8937B"/><path d="M27 44C27 52 33 57 40 57C47 57 53 52 53 44C48 46 44 43 40 48C36 43 32 46 27 44Z" fill="#FFFDF9"/><circle cx="34.5" cy="41" r="4.5" stroke="#5F8263" stroke-width="1.8"/><circle cx="45.5" cy="41" r="4.5" stroke="#5F8263" stroke-width="1.8"/><line x1="39" y1="41" x2="41" y2="41" stroke="#5F8263" stroke-width="1.8"/><circle cx="34.5" cy="41" r="1.6" fill="#3A302C"/><circle cx="45.5" cy="41" r="1.6" fill="#3A302C"/><path d="M38 48.5L40 50.5L42 48.5H38Z" fill="#3A302C"/><rect x="28" y="57" width="24" height="5" rx="2.5" fill="#7A9E7E"/></svg>`
+      },
+      {
+        id: 'clover-moss',
+        name: 'Clover Moss',
+        role: 'Botanical Field Fox',
+        cost: 150,
+        quote: '"Take a deep breath between chapters—fresh air sharpens recall."',
+        svg: `<svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="36" fill="#FDF4E3"/><path d="M24 24L32 34L40 31L48 34L56 24L53 45C53 53 47 58 40 58C33 58 27 53 27 45L24 24Z" fill="#D69F49"/><path d="M27 45C27 53 33 58 40 58C47 58 53 53 53 45C48 47 44 44 40 49C36 44 32 47 27 45Z" fill="#FFFDF9"/><path d="M40 28C40 22 46 19 49 22C46 25 43 27 40 28Z" fill="#7A9E7E"/><path d="M40 28C37 23 32 22 31 25C34 27 37 28 40 28Z" fill="#5F8263"/><circle cx="35" cy="42" r="2" fill="#3A302C"/><circle cx="45" cy="42" r="2" fill="#3A302C"/><path d="M38 49L40 51L42 49H38Z" fill="#3A302C"/></svg>`
+      },
+      {
+        id: 'starlight-vespera',
+        name: 'Vespera',
+        role: 'Early Morning Study Fox',
+        cost: 250,
+        quote: '"5:00 AM quiet hours belong to the builders and scholars."',
+        svg: `<svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="36" fill="#F2EFF8"/><circle cx="22" cy="20" r="2" fill="#A894C2"/><circle cx="58" cy="18" r="2.2" fill="#E8B86D"/><circle cx="62" cy="34" r="1.5" fill="#A894C2"/><path d="M24 24L32 34L40 31L48 34L56 24L53 45C53 53 47 58 40 58C33 58 27 53 27 45L24 24Z" fill="#C96247"/><path d="M27 45C27 53 33 58 40 58C47 58 53 53 53 45C48 47 44 44 40 49C36 44 32 47 27 45Z" fill="#FFFDF9"/><path d="M38 35L40 32L42 35L40 38L38 35Z" fill="#A894C2"/><circle cx="35" cy="42" r="2" fill="#3A302C"/><circle cx="45" cy="42" r="2" fill="#3A302C"/><path d="M38 49L40 51L42 49H38Z" fill="#3A302C"/></svg>`
+      }
+    ];
+
+    const ACADEMIC_REPOSITORIES = [
+      { name: 'Google Scholar', desc: 'Broad peer-reviewed articles and abstracts.', categories: ['journals'], buildUrl: (q) => `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}` },
+      { name: 'PubMed / NCBI', desc: 'Biomedical literature and life science journals.', categories: ['journals'], buildUrl: (q) => `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}` },
+      { name: 'JSTOR', desc: 'Digitized academic journals and historical monographs.', categories: ['journals', 'archives'], buildUrl: (q) => `https://www.jstor.org/action/doBasicSearch?Query=${encodeURIComponent(q)}` },
+      { name: 'Library of Congress', desc: 'Historical manuscripts, maps, and primary documents.', categories: ['primary', 'archives'], buildUrl: (q) => `https://www.loc.gov/search/?q=${encodeURIComponent(q)}` }
+    ];
+
+    const DEFAULT_STATE = {
+      profileName: 'Jonah',
+      foxMode: true,
+      streak: 0,
+      embers: 0,
+      minutesToday: 0,
+      lastActiveDate: null,
+      studyIntention: 'AP Euro Units 1–4 Active Recall',
+      flipTickEnabled: true,
+      unlockedFoxes: ['lantern-kit'],
+      activeFox: 'lantern-kit',
+      schedule: [
+        { id: 's1', time: '05:00 AM', title: 'AP Euro Units 1–4 Active Recall', color: 'peach' },
+        { id: 's2', time: '08:15 AM', title: 'Bioscience Lab & Cellular Pathways', color: 'sage' }
+      ],
+      tasks: [
+        { id: 't1', title: 'Synthesize Black Death economic & religious notes', course: 'AP Euro', priority: 'High', due: 'Tomorrow', completed: false }
+      ],
+      sources: [
+        { id: 'src1', author: 'Aberth, J.', year: '2010', title: 'From the Brink of the Apocalypse', journal: 'Routledge' }
+      ]
+    };
+
+    let activeProfile = 'Jonah';
+    let state = loadStateForProfile('Jonah');
+    let currentView = 'dashboard';
+    let taskFilter = 'all';
+    let researchFilter = 'all';
+    let citationStyle = 'APA';
+    let previewLockedFoxes = false;
+
+    function getStorageKey(profile) {
+      return `lumifox_profile_${profile.toLowerCase().trim()}_v3`;
+    }
+
+    function loadStateForProfile(profile) {
+      try {
+        const raw = window.localStorage.getItem(getStorageKey(profile));
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(getStorageKey(activeProfile), JSON.stringify(state));
+      } catch (e) {}
+      syncAllUI();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastContainer');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('translate-y-24', 'opacity-0'), 2600);
+    }
+
+    // =========================================================
+    // PROFILE SWITCHING & CLOUD SYNC
+    // =========================================================
+    function toggleAccountModal(open) {
+      const m = document.getElementById('accountModal');
+      m.classList.toggle('hidden', !open);
+      if (open) {
+        document.getElementById('currentProfileName').value = activeProfile;
+        document.getElementById('authUserIdDisplay').textContent = 'uid_' + Math.random().toString(36).substring(2, 10) + '_anon';
+      }
+    }
+
+    function switchUserProfile() {
+      const nameInput = document.getElementById('currentProfileName').value.trim();
+      if (!nameInput) return;
+      activeProfile = nameInput;
+      state = loadStateForProfile(activeProfile);
+      document.getElementById('sidebarProfileLabel').textContent = `Profile: ${activeProfile}`;
+      toggleAccountModal(false);
+      saveState();
+      showToast(`Switched workspace to profile: ${activeProfile}`);
+    }
+
+    function simulateCloudSync() {
+      showToast(`Synced profile '${activeProfile}' to cloud successfully!`);
+      toggleAccountModal(false);
+    }
+
+    // =========================================================
+    // SHAREABLE CALENDAR & ICS IMPORT / EXPORT
+    // =========================================================
+    function toggleShareModal(open) {
+      document.getElementById('shareModal').classList.toggle('hidden', !open);
+    }
+
+    function copyShareableLink() {
+      const link = `https://lumifox.app/study/shared?user=${encodeURIComponent(activeProfile.toLowerCase())}&token=${Math.random().toString(36).substring(2,8)}`;
+      navigator.clipboard.writeText(link).then(() => showToast('Copied shareable calendar link!'));
+    }
+
+    function exportICSFile() {
+      let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Lumifox//Study Sanctuary//EN\n";
+      state.schedule.forEach(item => {
+        ics += "BEGIN:VEVENT\n";
+        ics += `SUMMARY:${item.title}\n`;
+        ics += `DESCRIPTION:Lumifox Study Block - ${item.time}\n`;
+        ics += `DTSTART:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z\n`;
+        ics += "END:VEVENT\n";
+      });
+      ics += "END:VCALENDAR";
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activeProfile}_lumifox_schedule.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Downloaded .ics calendar file');
+    }
+
+    function importICSFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const text = event.target.result;
+        const matches = text.match(/SUMMARY:(.*)/g);
+        if (matches) {
+          matches.forEach(m => {
+            const title = m.replace('SUMMARY:', '').trim();
+            state.schedule.push({ id: 's-' + Date.now() + Math.random(), time: '09:00 AM', title: title, color: 'peach' });
+          });
+          saveState();
+          showToast(`Imported ${matches.length} events from .ics file!`);
+          toggleShareModal(false);
+        } else {
+          showToast('Could not parse valid events from .ics');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // AI SOUNDSCAPE PROMPT GENERATOR
+    // =========================================================
+    function generateAISoundscape() {
+      const prompt = document.getElementById('aiPromptInput').value.toLowerCase().trim();
+      const statusEl = document.getElementById('aiPromptOutputStatus');
+      if (!prompt) {
+        showToast('Please type a vibe prompt');
+        return;
+      }
+
+      statusEl.textContent = `✨ AI mixing soundscape for: "${prompt}"...`;
+      setTimeout(() => {
+        if (prompt.includes('rain') || prompt.includes('storm')) {
+          toggleSoundscape('rain');
+        } else if (prompt.includes('vinyl') || prompt.includes('cafe')) {
+          toggleSoundscape('vinyl');
+        } else {
+          toggleSoundscape('brown');
+        }
+        statusEl.textContent = `🎵 AI active mix: Custom procedural ambient audio loaded for "${prompt}".`;
+        showToast('AI Soundscape generated & playing!');
+      }, 600);
+    }
+
+    // =========================================================
+    // MUSIC PLAYER EMBED DOCK
+    // =========================================================
+    function updateMusicEmbed() {
+      const provider = document.getElementById('musicPlayerProvider').value;
+      const container = document.getElementById('musicEmbedContainer');
+      if (provider === 'spotify') {
+        container.innerHTML = `<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0" width="100%" height="64" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+      } else if (provider === 'youtube') {
+        container.innerHTML = `<iframe width="100%" height="64" src="https://www.youtube.com/embed/jfKfPfyJRdk" title="Lofi Girl YouTube Stream" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        container.innerHTML = `<div class="p-3 text-xs text-cocoa-700 font-medium text-center">Apple Music Embed Ready • Select Playlist</div>`;
+      }
+      showToast(`Switched player dock to ${provider}`);
+    }
+
+    // =========================================================
+    // NAVIGATION & VIEWS
+    // =========================================================
+    function switchView(viewName) {
+      currentView = viewName;
+      ['dashboard', 'timer-tasks', 'research', 'sanctuary'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const nav = document.getElementById(`nav-${v}`);
+        if (nav) {
+          nav.className = v === viewName
+            ? 'nav-item pill-btn flex items-center gap-3 px-4 py-2.5 text-sm font-bold whitespace-nowrap bg-peach-500 text-oat-50 shadow-card'
+            : 'nav-item pill-btn flex items-center gap-3 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-cocoa-700 hover:bg-oat-200';
+        }
+      });
+    }
+
+    function toggleFoxMode() {
+      state.foxMode = !state.foxMode;
+      saveState();
+      showToast(state.foxMode ? 'Fox Mode enabled' : 'Fox Mode OFF');
+    }
+
+    function applyFoxModeVisibility() {
+      const on = state.foxMode;
+      document.getElementById('sidebarFoxCard')?.classList.toggle('hidden', !on);
+      document.getElementById('headerFoxStats')?.classList.toggle('hidden', !on);
+      document.getElementById('dashFoxSpotlight')?.classList.toggle('hidden', !on);
+      document.getElementById('nav-sanctuary')?.classList.toggle('hidden', !on);
+      const col = document.getElementById('dashFocusCol');
+      if (col) {
+        col.className = on ? 'lg:col-span-7 card-ivory p-6 flex flex-col justify-between gap-5' : 'lg:col-span-12 card-ivory p-6 flex flex-col justify-between gap-5';
+      }
+    }
+
+    // =========================================================
+    // SCALABLE SPLIT-FLAP CLOCK WITH INDIVIDUAL DIGIT FLIPPERS
+    // =========================================================
+    let totalSeconds = 25 * 60;
+    let remainingSeconds = 25 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+    let previousDigitsCache = {};
+    let isFullscreenOpen = false;
+
+    function renderSplitFlapDigits(containerId, totalSecs, isMini = false) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const hrs = Math.floor(totalSecs / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = totalSecs % 60;
+
+      // Scale digit card size based on mini vs normal vs fullscreen
+      const cardW = isMini ? 'w-8 h-10 text-xl' : 'w-12 h-16 sm:w-16 sm:h-20 text-3xl sm:text-4xl';
+      const colonClass = isMini ? 'text-lg font-bold text-peach-500' : 'text-2xl sm:text-3xl font-bold text-peach-500';
+
+      // Determine hours digit slots dynamically (supports 1 to 4 digits for hours when >= 1 hour)
+      let hrsStr = hrs > 0 ? String(hrs) : '00';
+      if (hrs > 0 && hrs < 10) hrsStr = '0' + hrs; // 2 digits minimum for consistency unless >99
+      const minsStr = String(mins).padStart(2, '0');
+      const secsStr = String(secs).padStart(2, '0');
+
+      const fullString = `${hrsStr}:${minsStr}:${secsStr}`;
+      const digitsArray = fullString.replace(':', '').split('');
+      // digitsArray format: [H1, H2, M1, M2, S1, S2] (or more if hours > 99)
+
+      let html = '';
+      let digitIndex = 0;
+
+      // Helper to build a digit card
+      const buildCard = (char, key) => {
+        const prev = previousDigitsCache[containerId + '_' + key];
+        const isChanging = prev !== undefined && prev !== char;
+        previousDigitsCache[containerId + '_' + key] = char;
+
+        return `
+          <div id="${containerId}_digit_${digitIndex++}" class="flip-digit-card ${cardW} font-mono font-bold text-cocoa-900 ${isChanging ? 'is-flipping' : ''}">
+            <span class="flip-hinge flip-hinge-l"></span>
+            <span class="flip-hinge flip-hinge-r"></span>
+            <div class="flip-overlay"></div>
+            <span>${char}</span>
+          </div>
+        `;
+      };
+
+      // Hours block
+      for (let i = 0; i < hrsStr.length; i++) {
+        html += buildCard(hrsStr[i], `h_${i}`);
+      }
+      html += `<span class="${colonClass}">:</span>`;
+      for (let i = 0; i < 2; i++) {
+        html += buildCard(minsStr[i], `m_${i}`);
+      }
+      html += `<span class="${colonClass}">:</span>`;
+      for (let i = 0; i < 2; i++) {
+        html += buildCard(secsStr[i], `s_${i}`);
+      }
+
+      container.innerHTML = html;
+    }
+
+    function updateAllTimers(animate = false) {
+      renderSplitFlapDigits('dashFlipContainer', remainingSeconds, true);
+      renderSplitFlapDigits('mainFlipContainer', remainingSeconds, false);
+      if (isFullscreenOpen) {
+        // Fullscreen scalable clock rendering
+        const fsContainer = document.getElementById('fsFlipContainer');
+        if (fsContainer) {
+          // Render larger version for fullscreen
+          const hrs = Math.floor(remainingSeconds / 3600);
+          const mins = Math.floor((remainingSeconds % 3600) / 60);
+          const secs = remainingSeconds % 60;
+          const hrsStr = hrs > 0 ? String(hrs).padStart(2, '0') : '00';
+          const minsStr = String(mins).padStart(2, '0');
+          const secsStr = String(secs).padStart(2, '0');
+          const full = `${hrsStr}:${minsStr}:${secsStr}`;
+          
+          fsContainer.innerHTML = full.split('').map((char, idx) => {
+            if (char === ':') return `<span class="text-4xl sm:text-6xl font-bold text-peach-500">:</span>`;
+            return `<div class="flip-digit-card w-16 h-20 sm:w-24 sm:h-32 text-4xl sm:text-7xl font-mono font-bold text-cocoa-900">
+              <span class="flip-hinge flip-hinge-l"></span><span class="flip-hinge flip-hinge-r"></span>
+              <div class="flip-overlay"></div><span>${char}</span>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      const pct = totalSeconds > 0 ? Math.min(100, Math.round(((totalSeconds - remainingSeconds) / totalSeconds) * 100)) : 0;
+      document.getElementById('mainProgressBar').style.width = `${pct}%`;
+      document.getElementById('fsProgressBar').style.width = `${pct}%`;
+      document.getElementById('mainProgressPct').textContent = `${pct}%`;
+      document.getElementById('fsElapsedLabel').textContent = `${pct}% complete`;
+      
+      const btnTxt = timerRunning ? 'Pause Session' : 'Start Session';
+      document.getElementById('mainStartPauseBtn').textContent = btnTxt;
+      document.getElementById('fsStartPauseBtn').textContent = btnTxt;
+      document.getElementById('dashStartBtn').textContent = timerRunning ? 'Pause' : 'Start Focus';
+    }
+
+    function setTimerMode(mode, minutes) {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      totalSeconds = minutes * 60;
+      remainingSeconds = totalSeconds;
+
+      document.querySelectorAll('.mode-pill').forEach(b => {
+        b.className = 'mode-pill pill-btn px-3 py-1.5 text-xs font-semibold text-cocoa-700 cursor-pointer';
+      });
+      const active = document.getElementById(`mode-${mode}`);
+      if (active) active.className = 'mode-pill pill-btn px-3 py-1.5 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer';
+
+      const labels = { focus: `Focus Block (${minutes}m)`, deep: `Deep Work (${minutes}m)`, marathon: `Marathon (${minutes}m)`, short: `Break (${minutes}m)` };
+      document.getElementById('dashTimerModeLabel').textContent = labels[mode] || `Study Timer (${minutes}m)`;
+      document.getElementById('fsModeBadge').textContent = labels[mode] || `Study Timer`;
+      updateAllTimers(true);
+    }
+
+    function applyCustomMinutes() {
+      const val = parseInt(document.getElementById('customMinutesInput').value, 10);
+      if (isNaN(val) || val < 1 || val > 1440) {
+        showToast('Enter between 1 and 1440 minutes');
+        return;
+      }
+      setTimerMode('custom', val);
+      showToast(`Study timer set to ${val} minutes`);
+    }
+
+    function togglePomodoro() {
+      if (timerRunning) {
+        timerRunning = false;
+        clearInterval(timerInterval);
+        updateAllTimers(false);
+      } else {
+        timerRunning = true;
+        updateAllTimers(false);
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds--;
+            if (state.flipTickEnabled) playMechanicalFlipTick();
+            updateAllTimers(true);
+          } else {
+            completePomodoroSession();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPomodoro() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      remainingSeconds = totalSeconds;
+      updateAllTimers(true);
+    }
+
+    function completePomodoroSession() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      const mins = Math.max(1, Math.round(totalSeconds / 60));
+      state.minutesToday += mins;
+      state.embers += 25;
+      incrementStreak();
+      remainingSeconds = totalSeconds;
+      saveState();
+      updateAllTimers(true);
+      showToast(`Session complete! +25 Embers earned`);
+    }
+
+    function toggleFlipSound() {
+      state.flipTickEnabled = !state.flipTickEnabled;
+      saveState();
+      showToast(state.flipTickEnabled ? 'Mechanical flip tick ON' : 'Muted');
+    }
+
+    function incrementStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastActiveDate !== today) {
+        state.streak = Math.max(1, state.streak + 1);
+        state.lastActiveDate = today;
+      }
+    }
+
+    function syncStudyIntention(val) {
+      state.studyIntention = val;
+      persistState();
+    }
+
+    function persistState() {
+      try { window.localStorage.setItem(getStorageKey(activeProfile), JSON.stringify(state)); } catch(e){}
+    }
+
+    function enterFullscreenStudy() {
+      isFullscreenOpen = true;
+      document.getElementById('fullscreenOverlay').classList.remove('hidden');
+      document.getElementById('fullscreenOverlay').classList.add('flex');
+      document.getElementById('fsIntentionInput').value = state.studyIntention;
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+    }
+
+    function exitFullscreenStudy() {
+      isFullscreenOpen = false;
+      document.getElementById('fullscreenOverlay').classList.add('hidden');
+      document.getElementById('fullscreenOverlay').classList.remove('flex');
+      if (document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+    }
+
+    // =========================================================
+    // HEADER LIVE REAL-TIME CLOCK
+    // =========================================================
+    function startHeaderLiveClock() {
+      setInterval(() => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const el = document.getElementById('headerLiveClockText');
+        if (el) el.textContent = timeStr;
+      }, 1000);
+    }
+
+    // =========================================================
+    // AUDIO SYNTHESIZER
+    // =========================================================
+    let audioCtx = null;
+    let activeSoundType = null;
+    let soundSource = null;
+    let soundGain = null;
+    let soundVolume = 0.45;
+
+    function stopSoundscape() {
+      if (soundSource) {
+        try { soundSource.stop(); } catch(e){}
+        soundSource.disconnect();
+        soundSource = null;
+      }
+      activeSoundType = null;
+    }
+
+    function toggleSoundscape(type) {
+      if (activeSoundType === type) {
+        stopSoundscape();
+        showToast('Soundscape muted');
+        return;
+      }
+      stopSoundscape();
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.15;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = type === 'rain' ? 1200 : 400;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = soundVolume * 0.5;
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start();
+
+      soundSource = src;
+      soundGain = gain;
+      activeSoundType = type;
+      showToast(`Playing ambient ${type}`);
+    }
+
+    function updateSoundVolume(val) {
+      soundVolume = parseInt(val, 10) / 100;
+      document.getElementById('cardVolumeSlider').value = val;
+      document.getElementById('volumePercentLabel').textContent = `${val}%`;
+      if (soundGain && audioCtx) soundGain.gain.setTargetAtTime(soundVolume * 0.5, audioCtx.currentTime, 0.05);
+    }
+
+    function playMechanicalFlipTick() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.frequency.setValueAtTime(250, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.03);
+        g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+      } catch(e){}
+    }
+
+    // =========================================================
+    // SCHEDULE & TASKS
+    // =========================================================
+    function addScheduleBlock(e) {
+      e.preventDefault();
+      const time = document.getElementById('schedTimeInput').value.trim();
+      const title = document.getElementById('schedTitleInput').value.trim();
+      const color = document.getElementById('schedColorInput').value;
+      if (!time || !title) return;
+      state.schedule.push({ id: 's-' + Date.now(), time, title, color });
+      document.getElementById('schedTimeInput').value = '';
+      document.getElementById('schedTitleInput').value = '';
+      saveState();
+      showToast('Schedule block added');
+    }
+
+    function deleteScheduleBlock(id) {
+      state.schedule = state.schedule.filter(i => i.id !== id);
+      saveState();
+    }
+
+    function renderSchedules() {
+      const renderItem = (item, allowDelete) => `
+        <div class="card-oat p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 bg-peach-500"></span>
+            <span class="font-mono text-xs text-cocoa-700 font-semibold shrink-0">${item.time}</span>
+            <span class="text-xs sm:text-sm font-medium text-cocoa-900 truncate">${item.title}</span>
+          </div>
+          ${allowDelete ? `<button onclick="deleteScheduleBlock('${item.id}')" class="text-cocoa-500 hover:text-peach-600 text-sm font-bold cursor-pointer">&times;</button>` : ''}
+        </div>
+      `;
+      document.getElementById('dashScheduleList').innerHTML = state.schedule.length ? state.schedule.slice(0, 3).map(i => renderItem(i, false)).join('') : '<p class="text-xs text-cocoa-500 italic">No scheduled blocks today.</p>';
+      document.getElementById('fullScheduleList').innerHTML = state.schedule.length ? state.schedule.map(i => renderItem(i, true)).join('') : '<p class="text-xs text-cocoa-500 italic">Add your first block above.</p>';
+    }
+
+    function addTaskItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('taskTitleInput').value.trim();
+      const course = document.getElementById('taskCourseInput').value.trim() || 'General';
+      const priority = document.getElementById('taskPriorityInput').value;
+      const due = document.getElementById('taskDueInput').value.trim() || 'Soon';
+      if (!title) return;
+      state.tasks.unshift({ id: 't-' + Date.now(), title, course, priority, due, completed: false });
+      document.getElementById('taskTitleInput').value = '';
+      saveState();
+      showToast('Task added');
+    }
+
+    function toggleTaskComplete(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.completed = !t.completed;
+      if (t.completed) {
+        state.embers += 10;
+        incrementStreak();
+        showToast('Task completed! +10 Embers');
+      }
+      saveState();
+    }
+
+    function deleteTaskItem(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+    }
+
+    function setTaskFilter(filter) {
+      taskFilter = filter;
+      ['all', 'active', 'completed'].forEach(f => {
+        const btn = document.getElementById(`tfilter-${f}`);
+        btn.className = f === filter ? 'tfilter-btn pill-btn px-3 py-1 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer' : 'tfilter-btn pill-btn px-3 py-1 text-xs font-semibold text-cocoa-700 cursor-pointer';
+      });
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const renderRow = (task, allowDelete) => `
+        <div class="card-oat p-3 flex items-center justify-between gap-3 ${task.completed ? 'opacity-60' : ''}">
+          <div class="flex items-start gap-3 min-w-0">
+            <button onclick="toggleTaskComplete('${task.id}')" class="mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${task.completed ? 'bg-sage-500 border-sage-600 text-oat-50' : 'bg-oat-50 border-cocoa-400'}">
+              ${task.completed ? '✓' : ''}
+            </button>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-medium text-cocoa-900 ${task.completed ? 'line-through text-cocoa-500' : ''}">${task.title}</div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-oat-50 text-cocoa-700 border border-oat-300">${task.course}</span>
+                <span class="text-[10px] text-cocoa-500 font-mono">Due: ${task.due}</span>
+              </div>
+            </div>
+          </div>
+          ${allowDelete ? `<button onclick="deleteTaskItem('${task.id}')" class="text-cocoa-500 hover:text-peach-600 text-sm font-bold cursor-pointer">&times;</button>` : ''}
+        </div>
+      `;
+      const active = state.tasks.filter(t => !t.completed);
+      document.getElementById('dashTaskList').innerHTML = active.length ? active.slice(0, 3).map(t => renderRow(t, false)).join('') : '<p class="text-xs text-cocoa-500 italic">All tasks cleared!</p>';
+      const filtered = state.tasks.filter(t => taskFilter === 'active' ? !t.completed : taskFilter === 'completed' ? t.completed : true);
+      document.getElementById('fullTaskList').innerHTML = filtered.length ? filtered.map(t => renderRow(t, true)).join('') : '<p class="text-xs text-cocoa-500 italic">No tasks here.</p>';
+    }
+
+    // =========================================================
+    // RESEARCH & CITATIONS
+    // =========================================================
+    function setResearchFilter(filter) {
+      researchFilter = filter;
+      document.querySelectorAll('.rfilter-btn').forEach(b => {
+        b.className = b.dataset.rfilter === filter ? 'rfilter-btn pill-btn px-3.5 py-1.5 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer' : 'rfilter-btn pill-btn px-3.5 py-1.5 text-xs font-semibold bg-oat-200 text-cocoa-700 cursor-pointer';
+      });
+      renderDatabaseLinks();
+    }
+
+    function renderDatabaseLinks() {
+      const q = document.getElementById('academicQueryInput').value.trim() || 'history';
+      const repos = researchFilter === 'all' ? ACADEMIC_REPOSITORIES : ACADEMIC_REPOSITORIES.filter(r => r.categories.includes(researchFilter));
+      document.getElementById('databaseLinksGrid').innerHTML = repos.map(r => `
+        <a href="${r.buildUrl(q)}" target="_blank" rel="noopener noreferrer" class="card-oat p-4 flex flex-col justify-between gap-3 hover:border-peach-400 transition">
+          <div>
+            <div class="flex items-center justify-between"><span class="font-serif font-bold text-base text-cocoa-900">${r.name}</span><span class="text-xs text-peach-600">↗</span></div>
+            <p class="text-xs text-cocoa-500 mt-1">${r.desc}</p>
+          </div>
+          <div class="text-[11px] font-mono text-cocoa-700 truncate bg-oat-50 px-2.5 py-1 rounded-lg border border-oat-300">"${q}"</div>
+        </a>
+      `).join('');
+    }
+
+    function setCitationStyle(s) {
+      citationStyle = s;
+      ['APA', 'MLA', 'Chicago'].forEach(x => {
+        document.getElementById(`cite-${x}`).className = x === s ? 'cite-style-btn pill-btn px-3 py-1 text-xs font-bold bg-peach-500 text-oat-50 cursor-pointer' : 'cite-style-btn pill-btn px-3 py-1 text-xs font-bold text-cocoa-700 cursor-pointer';
+      });
+      renderSavedSources();
+    }
+
+    function addResearchSource(e) {
+      e.preventDefault();
+      const author = document.getElementById('srcAuthorInput').value.trim();
+      const year = document.getElementById('srcYearInput').value.trim();
+      const title = document.getElementById('srcTitleInput').value.trim();
+      const journal = document.getElementById('srcJournalInput').value.trim();
+      if (!author || !title) return;
+      state.sources.unshift({ id: 'src-' + Date.now(), author, year, title, journal });
+      document.getElementById('srcAuthorInput').value = '';
+      document.getElementById('srcYearInput').value = '';
+      document.getElementById('srcTitleInput').value = '';
+      document.getElementById('srcJournalInput').value = '';
+      saveState();
+      showToast('Source saved');
+    }
+
+    function copyCitationText(id) {
+      const src = state.sources.find(s => s.id === id);
+      if (!src) return;
+      const text = citationStyle === 'MLA' ? `${src.author} "${src.title}." ${src.journal}, ${src.year}.` : `${src.author} (${src.year}). ${src.title}. ${src.journal}.`;
+      navigator.clipboard.writeText(text).then(() => showToast(`Copied ${citationStyle} citation!`));
+    }
+
+    function deleteSource(id) {
+      state.sources = state.sources.filter(s => s.id !== id);
+      saveState();
+    }
+
+    function renderSavedSources() {
+      document.getElementById('savedSourcesList').innerHTML = state.sources.length ? state.sources.map(src => `
+        <div class="card-oat p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs sm:text-sm text-cocoa-900"><b>${src.author}</b> (${src.year}). <i>${src.title}</i>. ${src.journal}.</p>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="copyCitationText('${src.id}')" class="pill-btn px-3 py-1.5 bg-oat-50 hover:bg-peach-500 hover:text-oat-50 text-cocoa-900 border border-oat-300 text-xs font-semibold cursor-pointer">Copy</button>
+            <button onclick="deleteSource('${src.id}')" class="text-cocoa-500 hover:text-peach-600 font-bold cursor-pointer">&times;</button>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-cocoa-500 italic">No sources saved yet.</p>';
+    }
+
+    // =========================================================
+    // FOX SANCTUARY
+    // =========================================================
+    function togglePreviewUnlock() {
+      previewLockedFoxes = !previewLockedFoxes;
+      document.getElementById('previewUnlockBtn').textContent = previewLockedFoxes ? 'Preview Locked: ON' : 'Preview Locked: OFF';
+      renderFoxSanctuary();
+    }
+
+    function handleFoxAction(id) {
+      const fox = FOX_CATALOG.find(f => f.id === id);
+      if (!fox) return;
+      if (state.unlockedFoxes.includes(id)) {
+        state.activeFox = id;
+        saveState();
+        showToast(`${fox.name} is now watching your desk!`);
+      } else {
+        if (state.embers < fox.cost) {
+          showToast(`Need ${fox.cost - state.embers} more Embers`);
+          return;
+        }
+        state.embers -= fox.cost;
+        state.unlockedFoxes.push(id);
+        state.activeFox = id;
+        saveState();
+        showToast(`Unlocked ${fox.name}!`);
+      }
+    }
+
+    function renderFoxSanctuary() {
+      const active = FOX_CATALOG.find(f => f.id === state.activeFox) || FOX_CATALOG[0];
+      const sidebarAvatar = document.getElementById('sidebarFoxAvatar');
+      if (sidebarAvatar) sidebarAvatar.innerHTML = active.svg;
+      const sidebarName = document.getElementById('sidebarFoxName');
+      if (sidebarName) sidebarName.textContent = active.name;
+      const sidebarTitle = document.getElementById('sidebarFoxTitle');
+      if (sidebarTitle) sidebarTitle.textContent = active.role;
+      const sidebarStreak = document.getElementById('sidebarStreak');
+      if (sidebarStreak) sidebarStreak.textContent = state.streak;
+      const sidebarEmbers = document.getElementById('sidebarEmbers');
+      if (sidebarEmbers) sidebarEmbers.textContent = state.embers;
+      
+      const headerStreak = document.getElementById('headerStreak');
+      if (headerStreak) headerStreak.textContent = state.streak;
+      const headerEmbers = document.getElementById('headerEmbers');
+      if (headerEmbers) headerEmbers.textContent = state.embers;
+
+      const sanctuaryEmbersCount = document.getElementById('sanctuaryEmbersCount');
+      if (sanctuaryEmbersCount) sanctuaryEmbersCount.textContent = state.embers;
+
+      const dashFoxIllustration = document.getElementById('dashFoxIllustration');
+      if (dashFoxIllustration) dashFoxIllustration.innerHTML = active.svg;
+      const dashFoxName = document.getElementById('dashFoxName');
+      if (dashFoxName) dashFoxName.textContent = active.name;
+      const dashFoxQuote = document.getElementById('dashFoxQuote');
+      if (dashFoxQuote) dashFoxQuote.textContent = active.quote;
+
+      const foxCollectionGrid = document.getElementById('foxCollectionGrid');
+      if (foxCollectionGrid) {
+        foxCollectionGrid.innerHTML = FOX_CATALOG.map(fox => {
+          const unlocked = state.unlockedFoxes.includes(fox.id) || previewLockedFoxes;
+          const isActive = state.activeFox === fox.id;
+          let btn = isActive ? `<button disabled class="pill-btn w-full py-2 bg-sage-500 text-oat-50 text-xs font-bold">Active</button>` : state.unlockedFoxes.includes(fox.id) ? `<button onclick="handleFoxAction('${fox.id}')" class="pill-btn w-full py-2 bg-oat-200 hover:bg-peach-500 hover:text-oat-50 text-xs font-semibold cursor-pointer">Set Active</button>` : `<button onclick="handleFoxAction('${fox.id}')" class="pill-btn w-full py-2 bg-honey-200 text-xs font-bold cursor-pointer">Invite • ✦ ${fox.cost}</button>`;
+          return `
+            <div class="card-ivory p-5 flex flex-col items-center text-center justify-between gap-4 ${isActive ? 'border-peach-400 ring-2 ring-peach-200' : ''}">
+              <div class="w-24 h-24 rounded-2xl bg-oat-100 border border-oat-300 p-1.5 ${!unlocked ? 'opacity-55 grayscale' : ''}">${fox.svg}</div>
+              <div class="space-y-1">
+                <h3 class="font-serif font-bold text-lg text-cocoa-900">${fox.name}</h3>
+                <p class="text-[11px] font-mono text-sage-600 font-semibold">${fox.role}</p>
+                <p class="text-xs text-cocoa-500 italic">${fox.quote}</p>
+              </div>
+              ${btn}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function syncAllUI() {
+      applyFoxModeVisibility();
+      renderFoxSanctuary();
+      renderSchedules();
+      renderTasks();
+      renderSavedSources();
+      const dashMin = document.getElementById('dashMinutesToday');
+      if (dashMin) dashMin.textContent = state.minutesToday;
+      const profileLabel = document.getElementById('sidebarProfileLabel');
+      if (profileLabel) profileLabel.textContent = `Profile: ${activeProfile}`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const dateLabel = document.getElementById('currentDateLabel');
+      if (dateLabel) dateLabel.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      startHeaderLiveClock();
+      switchView('dashboard');
+      syncAllUI();
+      renderDatabaseLinks();
+      updateAllTimers(false);
+    });
+  </script>
+</body>
+</html>
